@@ -91,6 +91,7 @@ class WhatsAppNexusApp {
       'dashboard': { title: 'Dashboard Overview', sub: 'Meta Cloud API v25.0 Engine & Real-time Analytics' },
       'bulk-campaigns': { title: 'Bulk Marketing Campaigns', sub: 'CSV Audience Dispatcher & Template Mapper' },
       'otp-gateway': { title: 'Website Integrated OTP Gateway', sub: 'REST APIs for Client E-Commerce & Verification' },
+      'incoming-inbox': { title: 'Incoming Webhook Customer Inbox', sub: 'Real-time Incoming WhatsApp Messages & Webhook Logs' },
       'developer-hub': { title: 'Developer Integration Hub', sub: 'Copy & Paste Ready Code Snippets for Web Applications' },
       'channels': { title: 'WhatsApp Business Channels', sub: 'Manage & Switch Multiple WhatsApp Business Numbers' },
       'curl-tester': { title: 'Direct Meta Cloud API v25.0 Tester', sub: 'Execute Live API Requests Against Meta Graph API' },
@@ -102,6 +103,7 @@ class WhatsAppNexusApp {
       document.getElementById('page-subtitle').innerText = titles[tabId].sub;
     }
 
+    if (tabId === 'incoming-inbox') this.loadIncomingMessages();
     if (tabId === 'logs') this.loadLogs();
     if (tabId === 'dashboard') this.loadStats();
   }
@@ -650,6 +652,104 @@ async function sendOTP() {
   openNewChannelModal() { document.getElementById('channel-modal').classList.remove('hidden'); }
   openNewApiKeyModal() { document.getElementById('apikey-modal').classList.remove('hidden'); }
   closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  // Webhook & Incoming Customer Inbox
+  async loadIncomingMessages() {
+    try {
+      const res = await fetch(`${API_BASE}/api/webhooks/incoming`);
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('webhook-token-display').innerText = data.verifyToken;
+        this.renderIncomingMessages(data.incomingMessages);
+      }
+    } catch (err) {
+      console.error('Error loading incoming messages:', err);
+    }
+  }
+
+  renderIncomingMessages(messages) {
+    const tbody = document.getElementById('incoming-messages-table-body');
+    tbody.innerHTML = '';
+
+    if (!messages || messages.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No incoming customer messages received yet. Click "Simulate Sheena Nelson Webhook" to test.</td></tr>`;
+      return;
+    }
+
+    messages.forEach(m => {
+      const tr = `
+        <tr>
+          <td style="font-size:11px; color:var(--text-muted);">${new Date(m.receivedAt).toLocaleString()}</td>
+          <td><strong>${m.senderName}</strong></td>
+          <td><code>${m.senderPhone}</code></td>
+          <td style="color:var(--primary-whatsapp); font-weight:500;">"${m.content}"</td>
+          <td><code style="font-size:10px;">${m.messageId}</code></td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML('beforeend', tr);
+    });
+  }
+
+  async sendSampleWebhookPayload() {
+    const samplePayload = {
+      "object": "whatsapp_business_account",
+      "entry": [
+        {
+          "id": "102290129340398",
+          "changes": [
+            {
+              "value": {
+                "messaging_product": "whatsapp",
+                "metadata": {
+                  "display_phone_number": "15550783881",
+                  "phone_number_id": "106540352242922"
+                },
+                "contacts": [
+                  {
+                    "profile": {
+                      "name": "Sheena Nelson"
+                    },
+                    "wa_id": "16505551234"
+                  }
+                ],
+                "messages": [
+                  {
+                    "from": "16505551234",
+                    "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
+                    "timestamp": "1749416383",
+                    "type": "text",
+                    "text": {
+                      "body": "Does it come in another color?"
+                    }
+                  }
+                ]
+              },
+              "field": "messages"
+            }
+          ]
+        }
+      ]
+    };
+
+    try {
+      this.showToast('Dispatching Webhook event to /webhook...');
+      const res = await fetch(`${API_BASE}/webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(samplePayload)
+      });
+
+      if (res.ok) {
+        this.showToast('✔ Incoming Webhook event processed!');
+        this.loadIncomingMessages();
+        this.loadLogs();
+      } else {
+        this.showToast('Failed to dispatch webhook', 'error');
+      }
+    } catch (err) {
+      this.showToast('Error dispatching sample webhook', 'error');
+    }
+  }
 
   refreshAllData() {
     this.loadChannels();

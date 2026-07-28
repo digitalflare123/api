@@ -1,0 +1,124 @@
+================================================================================
+          WHATSAPP NEXUS - META CLOUD API WEBHOOK INTEGRATION MANUAL
+================================================================================
+
+1. WEBHOOK CONFIGURATION DETAILS
+--------------------------------------------------------------------------------
+Callback URL (Node.js Server)  : http://localhost:3000/webhook
+                                 or https://YOUR-PUBLIC-DOMAIN.com/webhook
+                                 or https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/webhook
+
+Callback URL (WAMP Apache PHP) : http://localhost/watsapp-msg-bulk-software/webhook.php
+                                 or https://YOUR-PUBLIC-DOMAIN.com/watsapp-msg-bulk-software/webhook.php
+
+Verify Token                   : whatsapp_nexus_secret_verify_token_2026
+
+Supported Webhook Fields       : messages, message_template_status_update
+
+
+2. HOW TO CONFIGURE IN META DEVELOPER PORTAL
+--------------------------------------------------------------------------------
+1. Log in to Meta Developer Console: https://developers.facebook.com/apps/
+2. Select your WhatsApp App -> Click "WhatsApp" in the left menu -> "Configuration".
+3. Under "Webhooks", click "Edit" or "Configure a Webhook".
+4. Enter the Callback URL (e.g. https://your-domain.com/webhook).
+5. Enter the Verify Token: whatsapp_nexus_secret_verify_token_2026
+6. Click "Verify and Save". Meta will send a GET request to verify the token.
+7. Under "Webhook fields", click "Subscribe" for the "messages" field.
+
+
+3. SAMPLE INCOMING META WEBHOOK PAYLOAD (MESSAGES)
+--------------------------------------------------------------------------------
+When a customer sends a message to your WhatsApp Business Number, Meta dispatches 
+a POST request to your Callback URL with this exact JSON structure:
+
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Sheena Nelson"
+                },
+                "wa_id": "16505551234"
+              }
+            ],
+            "messages": [
+              {
+                "from": "16505551234",
+                "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
+                "timestamp": "1749416383",
+                "type": "text",
+                "text": {
+                  "body": "Does it come in another color?"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}
+
+
+4. LOCAL TESTING VIA cURL
+--------------------------------------------------------------------------------
+You can test your local webhook endpoint directly using cURL:
+
+# Test Webhook Verification (GET):
+curl -i "http://localhost:3000/webhook?hub.mode=subscribe&hub.verify_token=whatsapp_nexus_secret_verify_token_2026&hub.challenge=12345678"
+
+# Test Incoming Customer Message Event (POST):
+curl -X POST http://localhost:3000/webhook \
+  -H "Content-Type: application/json" \
+  -d '{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Sheena Nelson"
+                },
+                "wa_id": "16505551234"
+              }
+            ],
+            "messages": [
+              {
+                "from": "16505551234",
+                "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
+                "timestamp": "1749416383",
+                "type": "text",
+                "text": {
+                  "body": "Does it come in another color?"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]}'
+================================================================================

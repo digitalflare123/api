@@ -57,6 +57,8 @@ const defaultStore = {
   ],
   otpSessions: [],
   campaigns: [],
+  incomingMessages: [],
+  webhookVerifyToken: 'whatsapp_nexus_secret_verify_token_2026',
   logs: [
     {
       id: 'log_init',
@@ -210,5 +212,22 @@ module.exports = {
     data.campaigns.unshift(newCamp);
     saveData(data);
     return newCamp;
-  }
+  },
+
+  // Webhooks & Incoming Messages
+  getWebhookVerifyToken: () => loadData().webhookVerifyToken || 'whatsapp_nexus_secret_verify_token_2026',
+  saveIncomingMessage: (msg) => {
+    const data = loadData();
+    if (!data.incomingMessages) data.incomingMessages = [];
+    const newMsg = {
+      id: 'inc_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+      receivedAt: new Date().toISOString(),
+      ...msg
+    };
+    data.incomingMessages.unshift(newMsg);
+    if (data.incomingMessages.length > 500) data.incomingMessages.pop();
+    saveData(data);
+    return newMsg;
+  },
+  getIncomingMessages: () => loadData().incomingMessages || []
 };

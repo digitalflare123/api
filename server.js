@@ -351,8 +351,132 @@ app.delete('/api/apikeys/:id', (req, res) => {
 });
 
 /* ==========================================================================
-   7. TEMPLATES & AUDIT LOGS
+   7. TEMPLATES, AUDIT LOGS & WEBHOOKS
    ========================================================================== */
+
+/**
+ * GET /webhook & /api/v1/webhook
+ * Meta Cloud API Verification Endpoint
+ */
+const handleWebhookVerification = (req, res) => {
+  const mode = req.query['hub.mode'];
+  const token = req.query['hub.verify_token'];
+  const challenge = req.query['hub.challenge'];
+
+  const expectedToken = db.getWebhookVerifyToken();
+
+  if (mode === 'subscribe' && token === expectedToken) {
+    console.log('✔ Meta Webhook Verified Successfully!');
+    return res.status(200).send(challenge);
+  } else {
+    console.error('✖ Webhook verification failed. Token mismatch.');
+    return res.status(403).json({ error: 'Webhook verification token mismatch.' });
+  }
+};
+
+app.get('/webhook', handleWebhookVerification);
+app.get('/api/v1/webhook', handleWebhookVerification);
+
+/**
+ * POST /webhook & /api/v1/webhook
+ * Meta Cloud API Event Receiver (Incoming Messages, Status Receipts)
+ */
+const handleWebhookEvent = (req, res) => {
+  const body = req.body;
+
+  // Immediately respond HTTP 200 OK to Meta
+  res.status(200).send('EVENT_RECEIVED');
+
+  try {
+    if (body.object === 'whatsapp_business_account') {
+      const entries = body.entry || [];
+
+      for (const entry of entries) {
+        const changes = entry.changes || [];
+        for (const change of changes) {
+          const val = change.value || {};
+          const metadata = val.metadata || {};
+          const contacts = val.contacts || [];
+          const messages = val.messages || [];
+          const statuses = val.statuses || [];
+
+          // 1. Process Incoming Customer Messages
+          if (messages.length > 0) {
+            for (const msg of messages) {
+              const senderPhone = msg.from;
+              const contactInfo = contacts.find(c => c.wa_id === senderPhone) || {};
+              const senderName = contactInfo.profile?.name || 'Customer (' + senderPhone + ')';
+              const messageType = msg.type || 'text';
+              
+              let messageContent = '';
+              if (messageType === 'text' && msg.text) {
+                messageContent = msg.text.body;
+              } else if (msg.button) {
+                messageContent = `[Button Click] ${msg.button.text}`;
+              } else if (msg.interactive) {
+                messageContent = `[Interactive] ${msg.interactive.type}`;
+              } else {
+                messageContent = `[${messageType.toUpperCase()} Media]`;
+              }
+
+              const incomingRecord = db.saveIncomingMessage({
+                wabaId: entry.id,
+                phoneNumberId: metadata.phone_number_id,
+                displayPhoneNumber: metadata.display_phone_number,
+                senderName,
+                senderPhone,
+                messageId: msg.id,
+                timestamp: msg.timestamp,
+                messageType,
+                content: messageContent,
+                rawPayload: body
+              });
+
+              db.addLog({
+                type: 'INCOMING_MSG',
+                channelId: metadata.phone_number_id || 'System',
+                recipient: senderPhone,
+                status: 'SUCCESS',
+                message: `Incoming msg from ${senderName} (${senderPhone}): "${messageContent}"`,
+                metaResponse: body
+              });
+
+              console.log(`📩 Incoming WhatsApp Msg from ${senderName} (${senderPhone}): ${messageContent}`);
+            }
+          }
+
+          // 2. Process Message Status Updates (Delivered, Read, Sent)
+          if (statuses.length > 0) {
+            for (const status of statuses) {
+              db.addLog({
+                type: 'STATUS_UPDATE',
+                recipient: status.recipient_id,
+                status: status.status.toUpperCase(),
+                message: `Status update for message ID ${status.id}: ${status.status}`,
+                metaResponse: status
+              });
+            }
+          }
+
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Error processing incoming webhook event:', err);
+  }
+};
+
+app.post('/webhook', handleWebhookEvent);
+app.post('/api/v1/webhook', handleWebhookEvent);
+
+// Fetch Incoming Messages for UI
+app.get('/api/webhooks/incoming', (req, res) => {
+  res.json({
+    success: true,
+    verifyToken: db.getWebhookVerifyToken(),
+    incomingMessages: db.getIncomingMessages()
+  });
+});
 
 app.get('/api/templates', (req, res) => {
   res.json({ success: true, templates: db.getTemplates() });

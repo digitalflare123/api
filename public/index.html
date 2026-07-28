@@ -42,6 +42,10 @@
           <i class="fa-solid fa-shield-halved"></i>
           <span>Website OTP Gateway</span>
         </button>
+        <button class="nav-item" data-tab="incoming-inbox">
+          <i class="fa-solid fa-inbox"></i>
+          <span>Incoming Webhook Inbox</span>
+        </button>
         <button class="nav-item" data-tab="developer-hub">
           <i class="fa-solid fa-code"></i>
           <span>Developer Integration</span>
@@ -385,6 +389,52 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- TAB 3.5: INCOMING WEBHOOK INBOX -->
+        <div class="tab-pane" id="tab-incoming-inbox">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-inbox"></i> Incoming Webhook Customer Messages</h3>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary btn-sm" onclick="app.sendSampleWebhookPayload()">
+                  <i class="fa-solid fa-vial"></i> Simulate Sheena Nelson Webhook
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="app.loadIncomingMessages()">
+                  <i class="fa-solid fa-rotate"></i> Refresh Inbox
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="credential-box margin-bottom-20">
+                <div class="cred-row">
+                  <span class="cred-key">Meta Webhook Callback URL:</span>
+                  <code class="cred-val">http://your-domain.com/webhook</code>
+                </div>
+                <div class="cred-row">
+                  <span class="cred-key">Verification Token:</span>
+                  <code class="cred-val" id="webhook-token-display">whatsapp_nexus_secret_verify_token_2026</code>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Sender Profile</th>
+                      <th>Sender Phone</th>
+                      <th>Message Body</th>
+                      <th>Message ID</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incoming-messages-table-body">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 4: DEVELOPER INTEGRATION HUB -->
