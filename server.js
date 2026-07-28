@@ -375,6 +375,7 @@ const handleWebhookVerification = (req, res) => {
 };
 
 app.get('/webhook', handleWebhookVerification);
+app.get('/webhook.php', handleWebhookVerification);
 app.get('/api/v1/webhook', handleWebhookVerification);
 
 /**
@@ -467,6 +468,7 @@ const handleWebhookEvent = (req, res) => {
 };
 
 app.post('/webhook', handleWebhookEvent);
+app.post('/webhook.php', handleWebhookEvent);
 app.post('/api/v1/webhook', handleWebhookEvent);
 
 // Fetch Incoming Messages for UI
