@@ -1,0 +1,168 @@
+{
+  "channels": [
+    {
+      "id": "chan_default_1",
+      "name": "Primary Business Number (Jasper Market)",
+      "phoneNumberId": "1196628126872154",
+      "wabaId": "888994644286106",
+      "accessToken": "EAANSwNTsPVUBSKddDQKGNuA0lRPdhz3TMlN5kyPOrp3RbkvlH29EZAXCo4AYMUknreJWd2Atx0ZCcuUid5mo9mlFp1l1tKBz0nZCxGudO4plZC1RCutm9CTgahYL98xvrNvUEltTOcbZAGJkFrgwymKWUvE9CMijjASZBQEECLGmHshirPhybebRCOsIHVggeK3qgwpmlQWHvvSrOwZA7Yj23HnI1aD7sEZAcilgKGfK0qcbqKlnKnywbONk67EJKbutCGR4f8t2tR8ZBec5aqAVaiFA9",
+      "displayPhoneNumber": "+91 7558802176",
+      "isDefault": true,
+      "status": "Active",
+      "createdAt": "2026-07-28T05:56:22.957Z"
+    }
+  ],
+  "apiKeys": [
+    {
+      "id": "key_default_1",
+      "name": "E-Commerce Website Client",
+      "apiKey": "waba_live_key_998877665544332211",
+      "clientDomain": "https://mywebsite.com",
+      "status": "Active",
+      "createdAt": "2026-07-28T05:56:22.958Z",
+      "lastUsed": "2026-07-28T05:57:13.237Z"
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl_1",
+      "name": "jaspers_market_order_confirmation_v1",
+      "language": "en_US",
+      "category": "MARKETING / UTILITY",
+      "paramsCount": 3,
+      "sampleValues": [
+        "John Doe",
+        "123456",
+        "Jul 28, 2026"
+      ],
+      "bodyText": "Hello {{1}}, your order #{{2}} is confirmed on {{3}}."
+    },
+    {
+      "id": "tpl_2",
+      "name": "website_otp_verification_v1",
+      "language": "en_US",
+      "category": "AUTHENTICATION",
+      "paramsCount": 2,
+      "sampleValues": [
+        "948201",
+        "5 minutes"
+      ],
+      "bodyText": "Your verification OTP is {{1}}. Valid for {{2}}. Do not share this code."
+    }
+  ],
+  "otpSessions": [
+    {
+      "id": "otp_1785218219942_ais6l",
+      "phone": "917558802176",
+      "otp": "889900",
+      "apiKeyUsed": "waba_live_key_998877665544332211",
+      "clientName": "E-Commerce Website Client",
+      "createdAt": "2026-07-28T05:56:59.942Z",
+      "expiresAt": "2026-07-28T06:01:59.942Z",
+      "verified": true,
+      "verifiedAt": "2026-07-28T05:57:13.241Z"
+    },
+    {
+      "id": "otp_1785218233162_s5odk",
+      "phone": "917558802176",
+      "otp": "889900",
+      "apiKeyUsed": "waba_live_key_998877665544332211",
+      "clientName": "E-Commerce Website Client",
+      "createdAt": "2026-07-28T05:57:13.162Z",
+      "expiresAt": "2026-07-28T06:02:13.162Z",
+      "verified": false
+    }
+  ],
+  "campaigns": [],
+  "logs": [
+    {
+      "id": "log_1785218233242_37",
+      "timestamp": "2026-07-28T05:57:13.242Z",
+      "type": "OTP_VERIFY",
+      "recipient": "917558802176",
+      "status": "SUCCESS",
+      "message": "OTP verified successfully for 917558802176"
+    },
+    {
+      "id": "log_1785218233164_865",
+      "timestamp": "2026-07-28T05:57:13.164Z",
+      "type": "OTP_SEND",
+      "channelId": "chan_default_1",
+      "recipient": "917558802176",
+      "status": "SUCCESS",
+      "message": "OTP 889900 sent to 917558802176 via Primary Business Number (Jasper Market)",
+      "metaResponse": {
+        "messaging_product": "whatsapp",
+        "contacts": [
+          {
+            "input": "917558802176",
+            "wa_id": "917558802176"
+          }
+        ],
+        "messages": [
+          {
+            "id": "wamid.HBgMOTE3NTU4ODAyMTc2FQIAERgSQjY0N0Y4NTRCRUJFRDJFNTIyAA==",
+            "message_status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "log_1785218219944_679",
+      "timestamp": "2026-07-28T05:56:59.944Z",
+      "type": "OTP_SEND",
+      "channelId": "chan_default_1",
+      "recipient": "917558802176",
+      "status": "SUCCESS",
+      "message": "OTP 889900 sent to 917558802176 via Primary Business Number (Jasper Market)",
+      "metaResponse": {
+        "messaging_product": "whatsapp",
+        "contacts": [
+          {
+            "input": "917558802176",
+            "wa_id": "917558802176"
+          }
+        ],
+        "messages": [
+          {
+            "id": "wamid.HBgMOTE3NTU4ODAyMTc2FQIAERgSNkZBRDFENzBENUY1ODZCQzY0AA==",
+            "message_status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "log_1785218208864_929",
+      "timestamp": "2026-07-28T05:56:48.864Z",
+      "type": "SINGLE_TEST",
+      "channelId": "chan_default_1",
+      "recipient": "917558802176",
+      "status": "SUCCESS",
+      "message": "Test message sent. Message ID: wamid.HBgMOTE3NTU4ODAyMTc2FQIAERgSREFCNDYxNzM4MDQxRDQ4NjhGAA==",
+      "metaResponse": {
+        "messaging_product": "whatsapp",
+        "contacts": [
+          {
+            "input": "917558802176",
+            "wa_id": "917558802176"
+          }
+        ],
+        "messages": [
+          {
+            "id": "wamid.HBgMOTE3NTU4ODAyMTc2FQIAERgSREFCNDYxNzM4MDQxRDQ4NjhGAA==",
+            "message_status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "log_init",
+      "timestamp": "2026-07-28T05:56:22.958Z",
+      "type": "SYSTEM",
+      "channelId": "chan_default_1",
+      "recipient": "System Initialized",
+      "status": "SUCCESS",
+      "message": "WhatsApp Bulk & OTP Hub initialized with default credentials."
+    }
+  ]
+}

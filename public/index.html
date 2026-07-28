@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Nexus - Bulk Messaging & Website OTP SaaS</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Main Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-brands fa-whatsapp glow-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h2>WhatsApp <span>Nexus</span></h2>
+          <span class="version-tag">Cloud API v25.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="bulk-campaigns">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Bulk Marketing</span>
+        </button>
+        <button class="nav-item" data-tab="otp-gateway">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Website OTP Gateway</span>
+        </button>
+        <button class="nav-item" data-tab="developer-hub">
+          <i class="fa-solid fa-code"></i>
+          <span>Developer Integration</span>
+        </button>
+        <button class="nav-item" data-tab="channels">
+          <i class="fa-solid fa-tower-cell"></i>
+          <span>Business Channels</span>
+        </button>
+        <button class="nav-item" data-tab="curl-tester">
+          <i class="fa-solid fa-terminal"></i>
+          <span>Direct cURL Tester</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Dispatch Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="channel-pill">
+          <span class="status-indicator online"></span>
+          <div class="channel-info">
+            <span class="channel-label">Active Channel</span>
+            <span class="channel-name" id="active-channel-display">Jasper Market</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1 id="page-title">Dashboard Overview</h1>
+          <p id="page-subtitle">Meta Cloud API v25.0 Engine & Real-time Analytics</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="channel-select-wrapper">
+            <i class="fa-solid fa-phone"></i>
+            <select id="global-channel-select" class="channel-select">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <button class="btn btn-secondary" onclick="app.refreshAllData()">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <button class="btn btn-primary" onclick="app.switchTab('curl-tester')">
+            <i class="fa-solid fa-bolt"></i> Fast Test Send
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Tab Views -->
+      <div class="tab-content-container">
+
+        <!-- TAB 1: DASHBOARD -->
+        <div class="tab-pane active" id="tab-dashboard">
+          
+          <!-- Key Metric Cards -->
+          <div class="stats-grid">
+            <div class="stat-card accent-green">
+              <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="stat-content">
+                <span class="stat-label">Total Messages Sent</span>
+                <h3 class="stat-value" id="stat-total-sent">0</h3>
+                <span class="stat-trend"><i class="fa-solid fa-arrow-up"></i> Live Tracking</span>
+              </div>
+            </div>
+
+            <div class="stat-card accent-blue">
+              <div class="stat-icon"><i class="fa-solid fa-shield-virus"></i></div>
+              <div class="stat-content">
+                <span class="stat-label">Website OTP Dispatches</span>
+                <h3 class="stat-value" id="stat-otps-sent">0</h3>
+                <span class="stat-trend"><i class="fa-solid fa-key"></i> Instant Verification</span>
+              </div>
+            </div>
+
+            <div class="stat-card accent-purple">
+              <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+              <div class="stat-content">
+                <span class="stat-label">Delivery Success Rate</span>
+                <h3 class="stat-value" id="stat-success-rate">100%</h3>
+                <span class="stat-trend"><i class="fa-solid fa-shield"></i> Meta v25.0 Verified</span>
+              </div>
+            </div>
+
+            <div class="stat-card accent-orange">
+              <div class="stat-icon"><i class="fa-solid fa-mobile-retro"></i></div>
+              <div class="stat-content">
+                <span class="stat-label">Active Business Numbers</span>
+                <h3 class="stat-value" id="stat-active-channels">1</h3>
+                <span class="stat-trend"><i class="fa-solid fa-plug"></i> Connected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Quick Actions & Live Stream -->
+          <div class="dashboard-grid">
+            
+            <div class="card card-hero">
+              <div class="card-header">
+                <h3><i class="fa-brands fa-whatsapp"></i> Pre-Configured Meta Credentials</h3>
+                <span class="badge badge-success">Meta API Connected</span>
+              </div>
+              <div class="card-body">
+                <div class="credential-box">
+                  <div class="cred-row">
+                    <span class="cred-key">Phone Number ID:</span>
+                    <code class="cred-val">1196628126872154</code>
+                  </div>
+                  <div class="cred-row">
+                    <span class="cred-key">WABA ID:</span>
+                    <code class="cred-val">888994644286106</code>
+                  </div>
+                  <div class="cred-row">
+                    <span class="cred-key">Template:</span>
+                    <code class="cred-val">jaspers_market_order_confirmation_v1 (en_US)</code>
+                  </div>
+                  <div class="cred-row">
+                    <span class="cred-key">Access Token:</span>
+                    <code class="cred-val truncate-token">EAANSwNTsPVUBSKddDQKGNuA...</code>
+                  </div>
+                </div>
+
+                <div class="quick-action-buttons">
+                  <button class="btn btn-primary" onclick="app.sendQuickDemoOTP()">
+                    <i class="fa-solid fa-paper-plane"></i> Send Test Message to +91 7558802176
+                  </button>
+                  <button class="btn btn-outline" onclick="app.switchTab('bulk-campaigns')">
+                    <i class="fa-solid fa-users"></i> Launch Bulk Campaign
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity Log Mini Stream -->
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bolt"></i> Live Activity Feed</h3>
+                <button class="btn-link" onclick="app.switchTab('logs')">View All Logs</button>
+              </div>
+              <div class="card-body">
+                <div class="mini-log-list" id="mini-log-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 2: BULK MARKETING CAMPAIGNS -->
+        <div class="tab-pane" id="tab-bulk-campaigns">
+          <div class="split-view">
+            
+            <!-- Left Form Panel -->
+            <div class="card flex-1">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bullhorn"></i> Campaign Setup & Audience Upload</h3>
+              </div>
+              <div class="card-body">
+                <form id="bulk-campaign-form">
+                  
+                  <div class="form-group">
+                    <label>Campaign Name</label>
+                    <input type="text" id="bulk-campaign-name" class="form-control" value="Jasper Summer Promo Blast" placeholder="Enter campaign name">
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label>WhatsApp Business Sender</label>
+                      <select id="bulk-channel-select" class="form-control"></select>
+                    </div>
+                    <div class="form-group flex-1">
+                      <label>Template Name</label>
+                      <select id="bulk-template-select" class="form-control">
+                        <option value="jaspers_market_order_confirmation_v1">jaspers_market_order_confirmation_v1 (3 Params)</option>
+                        <option value="website_otp_verification_v1">website_otp_verification_v1 (2 Params)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Audience Input Selector -->
+                  <div class="form-group">
+                    <label>Audience Recipients (CSV Upload or Text List)</label>
+                    <div class="upload-dropzone" id="csv-dropzone">
+                      <i class="fa-solid fa-file-csv"></i>
+                      <p>Drag & Drop CSV file here or <span>Browse File</span></p>
+                      <input type="file" id="csv-file-input" accept=".csv, .txt">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Manual Phone List / CSV Text Preview (One per line: <code>Phone, Param1, Param2, Param3</code>)</label>
+                    <textarea id="bulk-recipients-text" class="form-control code-font" rows="5" placeholder="917558802176, John Doe, 123456, Jul 28, 2026&#10;919876543210, Jane Smith, 654321, Jul 29, 2026"></textarea>
+                    <span class="help-text">Format: <code>Phone Number, Variable 1, Variable 2, Variable 3</code></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Message Delay / Throttling: <span id="delay-val-label">500ms</span></label>
+                    <input type="range" id="bulk-delay-range" min="100" max="3000" step="100" value="500">
+                    <span class="help-text">Prevents Meta rate limit violations by adding a delay between messages.</span>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="app.previewBulkAudience()">
+                      <i class="fa-solid fa-eye"></i> Parse & Preview Audience
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg">
+                      <i class="fa-solid fa-paper-plane"></i> Launch Bulk Campaign
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+
+            <!-- Right Phone Preview Panel -->
+            <div class="card phone-preview-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-mobile"></i> WhatsApp Screen Mockup</h3>
+              </div>
+              <div class="card-body center-content">
+                
+                <!-- Phone Wrapper -->
+                <div class="whatsapp-phone-mockup">
+                  <div class="phone-header">
+                    <div class="notch"></div>
+                    <div class="phone-contact">
+                      <div class="avatar"><i class="fa-brands fa-whatsapp"></i></div>
+                      <div class="contact-details">
+                        <span class="name" id="preview-sender-name">Jasper Market</span>
+                        <span class="status">Official Business Account</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="phone-screen">
+                    <div class="chat-date">TODAY</div>
+                    <div class="whatsapp-bubble">
+                      <div class="bubble-content" id="whatsapp-bubble-body">
+                        Hello <span class="highlight-var">John Doe</span>,<br><br>
+                        Your order #<span class="highlight-var">123456</span> has been confirmed on <span class="highlight-var">Jul 28, 2026</span>.<br><br>
+                        Thank you for shopping with us!
+                      </div>
+                      <div class="bubble-meta">
+                        <span class="time">11:22 AM</span>
+                        <i class="fa-solid fa-check-double read-ticks"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="phone-footer">
+                    <i class="fa-solid fa-lock"></i> End-to-end encrypted template message
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 3: WEBSITE OTP GATEWAY -->
+        <div class="tab-pane" id="tab-otp-gateway">
+          
+          <div class="split-view">
+            <!-- Left Panel: API Key Management -->
+            <div class="card flex-1">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-key"></i> Client Website API Keys</h3>
+                <button class="btn btn-primary btn-sm" onclick="app.openNewApiKeyModal()">
+                  <i class="fa-solid fa-plus"></i> Generate API Key
+                </button>
+              </div>
+              <div class="card-body">
+                <p class="card-desc">Issue API keys to integrate direct WhatsApp OTP dispatches into client websites and mobile apps.</p>
+                
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Website / App Name</th>
+                        <th>API Key Token</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="api-keys-table-body">
+                      <!-- Dynamically populated -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Live OTP Tester Simulator -->
+            <div class="card flex-1">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-flask"></i> Interactive OTP Gateway Simulator</h3>
+              </div>
+              <div class="card-body">
+                <form id="otp-simulator-form">
+                  <div class="form-group">
+                    <label>Recipient WhatsApp Number</label>
+                    <input type="text" id="otp-test-phone" class="form-control" value="917558802176" placeholder="e.g. 917558802176">
+                  </div>
+
+                  <div class="form-group">
+                    <label>Application / Client Name</label>
+                    <input type="text" id="otp-test-app" class="form-control" value="Jasper E-Commerce Store" placeholder="Your Website Name">
+                  </div>
+
+                  <div class="form-group">
+                    <label>OTP Code (Leave blank to auto-generate 6-digit PIN)</label>
+                    <input type="text" id="otp-test-code" class="form-control" placeholder="Auto-generated e.g. 948201">
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="button" class="btn btn-primary" onclick="app.sendSimulatedOTP()">
+                      <i class="fa-solid fa-paper-plane"></i> Dispatch OTP via WhatsApp
+                    </button>
+                  </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <!-- OTP Verify Section -->
+                <h4><i class="fa-solid fa-user-check"></i> Verify OTP Code</h4>
+                <div class="otp-verify-box">
+                  <input type="text" id="verify-test-phone" class="form-control" value="917558802176" placeholder="Phone Number">
+                  <input type="text" id="verify-test-code" class="form-control" placeholder="Enter Received OTP">
+                  <button class="btn btn-success" onclick="app.verifySimulatedOTP()">Verify OTP</button>
+                </div>
+                <div id="otp-verify-result" class="result-box hidden"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TAB 4: DEVELOPER INTEGRATION HUB -->
+        <div class="tab-pane" id="tab-developer-hub">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-code"></i> Website Integration Code Generator</h3>
+              <div class="code-lang-selector">
+                <button class="lang-btn active" onclick="app.showCodeLang('curl')">cURL</button>
+                <button class="lang-btn" onclick="app.showCodeLang('php')">PHP (cURL)</button>
+                <button class="lang-btn" onclick="app.showCodeLang('javascript')">JavaScript (Fetch)</button>
+                <button class="lang-btn" onclick="app.showCodeLang('python')">Python</button>
+                <button class="lang-btn" onclick="app.showCodeLang('node')">Node.js</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>Copy and paste these snippets into your website to send WhatsApp OTPs directly to your customers' WhatsApp numbers:</p>
+
+              <div class="code-block-wrapper">
+                <button class="copy-btn" onclick="app.copyCodeSnippet()"><i class="fa-solid fa-copy"></i> Copy Code</button>
+                <pre><code id="code-snippet-display" class="language-bash">
+# cURL Command to send OTP via your WhatsApp Business Number
+curl -X POST http://localhost:3000/api/v1/otp/send \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: waba_live_key_998877665544332211" \
+  -d '{
+    "phone": "917558802176",
+    "appName": "My E-Commerce Site"
+  }'
+                </code></pre>
+              </div>
+
+              <div class="api-docs-grid">
+                <div class="doc-box">
+                  <h4><i class="fa-solid fa-arrow-right-to-bracket"></i> POST /api/v1/otp/send</h4>
+                  <p>Triggers an instant WhatsApp OTP dispatch using the primary business phone number.</p>
+                  <ul>
+                    <li><code>phone</code>: Target recipient mobile number with country code.</li>
+                    <li><code>customCode</code>: Optional fixed code, or system auto-generates 6 digits.</li>
+                    <li><code>appName</code>: Client branding displayed in message parameters.</li>
+                  </ul>
+                </div>
+
+                <div class="doc-box">
+                  <h4><i class="fa-solid fa-circle-check"></i> POST /api/v1/otp/verify</h4>
+                  <p>Validates the customer-entered verification code against active 5-minute sessions.</p>
+                  <ul>
+                    <li><code>phone</code>: Recipient mobile number.</li>
+                    <li><code>code</code>: The 6-digit PIN entered by customer.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: BUSINESS PHONE CHANNELS -->
+        <div class="tab-pane" id="tab-channels">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-tower-cell"></i> WhatsApp Business Phone Accounts</h3>
+              <button class="btn btn-primary" onclick="app.openNewChannelModal()">
+                <i class="fa-solid fa-plus"></i> Add Business Number
+              </button>
+            </div>
+            <div class="card-body">
+              <p class="card-desc">Manage multiple client business numbers. Switch the active default account used for bulk marketing & website OTPs.</p>
+
+              <div class="channels-grid" id="channels-cards-grid">
+                <!-- Dynamically populated channel cards -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: DIRECT cURL TESTER -->
+        <div class="tab-pane" id="tab-curl-tester">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-terminal"></i> Direct Meta Cloud API v25.0 Execution Tool</h3>
+            </div>
+            <div class="card-body">
+              <p>Execute live Meta WhatsApp Cloud API commands directly against <code>https://graph.facebook.com/v25.0/1196628126872154/messages</code>.</p>
+              
+              <div class="form-group">
+                <label>Target Recipient Mobile Number (Country code + Number)</label>
+                <input type="text" id="curl-target-phone" class="form-control" value="917558802176">
+              </div>
+
+              <div class="form-group">
+                <label>Raw Payload JSON (Pre-loaded from user prompt sample)</label>
+                <textarea id="curl-raw-payload" class="form-control code-font" rows="12">{
+  "messaging_product": "whatsapp",
+  "to": "917558802176",
+  "type": "template",
+  "template": {
+    "name": "jaspers_market_order_confirmation_v1",
+    "language": {
+      "code": "en_US"
+    },
+    "components": [
+      {
+        "type": "body",
+        "parameters": [
+          { "type": "text", "text": "John Doe" },
+          { "type": "text", "text": "123456" },
+          { "type": "text", "text": "Jul 28, 2026" }
+        ]
+      }
+    ]
+  }
+}</textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-success btn-lg" onclick="app.executeDirectMetaCurl()">
+                  <i class="fa-solid fa-play"></i> Run Meta cURL POST Request
+                </button>
+              </div>
+
+              <div class="terminal-output-card margin-top-20">
+                <div class="terminal-header">
+                  <span>Meta API HTTP Response Output</span>
+                  <span class="status-badge" id="curl-response-badge">Ready</span>
+                </div>
+                <pre class="terminal-body"><code id="curl-response-output">// Click "Run Meta cURL POST Request" to execute live request against Meta Servers...</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 7: AUDIT LOGS -->
+        <div class="tab-pane" id="tab-logs">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-check"></i> System Dispatch & API Audit Logs</h3>
+              <button class="btn btn-secondary btn-sm" onclick="app.loadLogs()">
+                <i class="fa-solid fa-rotate"></i> Refresh Logs
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Type</th>
+                      <th>Recipient</th>
+                      <th>Status</th>
+                      <th>Log Details</th>
+                      <th>Meta Response Payload</th>
+                    </tr>
+                  </thead>
+                  <tbody id="full-logs-table-body">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Modal: Add New Channel -->
+  <div class="modal-overlay hidden" id="channel-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-mobile-retro"></i> Add Business Phone Channel</h3>
+        <button class="close-btn" onclick="app.closeModal('channel-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="add-channel-form">
+          <div class="form-group">
+            <label>Channel Label Name</label>
+            <input type="text" id="modal-chan-name" class="form-control" placeholder="e.g. Support Line 2" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number ID</label>
+            <input type="text" id="modal-chan-phone-id" class="form-control" placeholder="e.g. 1196628126872154" required>
+          </div>
+          <div class="form-group">
+            <label>WhatsApp Business Account ID (WABA ID)</label>
+            <input type="text" id="modal-chan-waba-id" class="form-control" placeholder="e.g. 888994644286106">
+          </div>
+          <div class="form-group">
+            <label>Permanent Access Token</label>
+            <textarea id="modal-chan-token" class="form-control code-font" rows="3" placeholder="EAANSw..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Display Phone Number</label>
+            <input type="text" id="modal-chan-display-phone" class="form-control" placeholder="+91 9876543210">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('channel-modal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Business Channel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Generate API Key -->
+  <div class="modal-overlay hidden" id="apikey-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-key"></i> Generate Client API Key</h3>
+        <button class="close-btn" onclick="app.closeModal('apikey-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="add-apikey-form">
+          <div class="form-group">
+            <label>Client Website / Application Name</label>
+            <input type="text" id="modal-key-name" class="form-control" placeholder="e.g. My Online Store" required>
+          </div>
+          <div class="form-group">
+            <label>Client Domain (Optional for CORS validation)</label>
+            <input type="text" id="modal-key-domain" class="form-control" placeholder="e.g. https://myonlinestore.com">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('apikey-modal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Generate Key</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Main JavaScript File -->
+  <script src="js/app.js"></script>
+</body>
+</html>
