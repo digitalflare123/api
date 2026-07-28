@@ -751,6 +751,55 @@ async function sendOTP() {
     }
   }
 
+  async sendSampleStatusUpdateWebhook() {
+    const statusPayload = {
+      "object": "whatsapp_business_account",
+      "entry": [
+        {
+          "id": "102290129340398",
+          "changes": [
+            {
+              "value": {
+                "messaging_product": "whatsapp",
+                "metadata": {
+                  "display_phone_number": "15550783881",
+                  "phone_number_id": "106540352242922"
+                },
+                "statuses": [
+                  {
+                    "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
+                    "status": "read",
+                    "timestamp": "1749416400",
+                    "recipient_id": "16505551234"
+                  }
+                ]
+              },
+              "field": "messages"
+            }
+          ]
+        }
+      ]
+    };
+
+    try {
+      this.showToast('Dispatching Read Receipt Status Webhook event...');
+      const res = await fetch(`${API_BASE}/webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(statusPayload)
+      });
+
+      if (res.ok) {
+        this.showToast('✔ Status Update Webhook processed & logged!');
+        this.loadLogs();
+      } else {
+        this.showToast('Failed to dispatch status webhook', 'error');
+      }
+    } catch (err) {
+      this.showToast('Error dispatching status webhook', 'error');
+    }
+  }
+
   refreshAllData() {
     this.loadChannels();
     this.loadStats();

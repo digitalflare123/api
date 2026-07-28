@@ -76,6 +76,20 @@
   "campaigns": [],
   "logs": [
     {
+      "id": "log_1785222127222_846",
+      "timestamp": "2026-07-28T07:02:07.222Z",
+      "type": "STATUS_UPDATE",
+      "recipient": "16505551234",
+      "status": "READ",
+      "message": "Status update for message ID wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=: read",
+      "metaResponse": {
+        "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
+        "status": "read",
+        "timestamp": "1749416400",
+        "recipient_id": "16505551234"
+      }
+    },
+    {
       "id": "log_1785221706824_622",
       "timestamp": "2026-07-28T06:55:06.824Z",
       "type": "INCOMING_MSG",

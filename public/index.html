@@ -398,7 +398,10 @@
               <h3><i class="fa-solid fa-inbox"></i> Incoming Webhook Customer Messages</h3>
               <div style="display:flex; gap:10px;">
                 <button class="btn btn-primary btn-sm" onclick="app.sendSampleWebhookPayload()">
-                  <i class="fa-solid fa-vial"></i> Simulate Sheena Nelson Webhook
+                  <i class="fa-solid fa-vial"></i> Simulate Customer Message
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="app.sendSampleStatusUpdateWebhook()">
+                  <i class="fa-solid fa-check-double"></i> Simulate Read Receipt Status
                 </button>
                 <button class="btn btn-secondary btn-sm" onclick="app.loadIncomingMessages()">
                   <i class="fa-solid fa-rotate"></i> Refresh Inbox

@@ -1,36 +1,40 @@
 ================================================================================
-          WHATSAPP NEXUS - META CLOUD API WEBHOOK INTEGRATION MANUAL
+  WHATSAPP NEXUS - META CLOUD API WEBHOOK CONFIGURATION & SPECIFICATION MANUAL
 ================================================================================
 
-1. WEBHOOK CONFIGURATION DETAILS
+1. WEBHOOK CONFIGURATION CREDENTIALS
 --------------------------------------------------------------------------------
-Callback URL (Node.js Server)  : http://localhost:3000/webhook
-                                 or https://YOUR-PUBLIC-DOMAIN.com/webhook
-                                 or https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/webhook
+Callback URL (Node.js Server)   : http://localhost:3000/webhook
+                                  or https://YOUR-LIVE-DOMAIN.com/webhook
+                                  or https://YOUR-NGROK-ID.ngrok-free.app/webhook
 
-Callback URL (WAMP Apache PHP) : http://localhost/watsapp-msg-bulk-software/webhook.php
-                                 or https://YOUR-PUBLIC-DOMAIN.com/watsapp-msg-bulk-software/webhook.php
+Callback URL (WAMP Apache PHP)  : http://localhost/watsapp-msg-bulk-software/webhook.php
+                                  or https://YOUR-LIVE-DOMAIN.com/watsapp-msg-bulk-software/webhook.php
 
-Verify Token                   : whatsapp_nexus_secret_verify_token_2026
+Verify Token                    : whatsapp_nexus_secret_verify_token_2026
 
-Supported Webhook Fields       : messages, message_template_status_update
+Meta App Subscribed Fields      : messages (covers incoming messages AND status updates)
 
 
-2. HOW TO CONFIGURE IN META DEVELOPER PORTAL
+2. STEP-BY-STEP META DEVELOPER PORTAL SETUP
 --------------------------------------------------------------------------------
-1. Log in to Meta Developer Console: https://developers.facebook.com/apps/
-2. Select your WhatsApp App -> Click "WhatsApp" in the left menu -> "Configuration".
-3. Under "Webhooks", click "Edit" or "Configure a Webhook".
-4. Enter the Callback URL (e.g. https://your-domain.com/webhook).
-5. Enter the Verify Token: whatsapp_nexus_secret_verify_token_2026
-6. Click "Verify and Save". Meta will send a GET request to verify the token.
-7. Under "Webhook fields", click "Subscribe" for the "messages" field.
+Step 1: Go to Meta Developers Console: https://developers.facebook.com/apps/
+Step 2: Select your WhatsApp Business App.
+Step 3: In the left sidebar, click WhatsApp -> Configuration.
+Step 4: Under the "Webhooks" section, click "Edit" / "Configure a Webhook".
+Step 5: Fill in the fields:
+        - Callback URL: https://YOUR-LIVE-DOMAIN.com/webhook
+        - Verify Token: whatsapp_nexus_secret_verify_token_2026
+Step 6: Click "Verify and Save". Meta will send a GET request to your server. 
+        Your server will verify the token and return HTTP 200 with the challenge string.
+Step 7: In "Webhook fields", click "Subscribe" for the "messages" field.
+        (Subscribing to "messages" activates notifications for BOTH incoming customer 
+         messages AND real-time message status updates: sent, delivered, read, failed).
 
 
-3. SAMPLE INCOMING META WEBHOOK PAYLOAD (MESSAGES)
+3. SAMPLE INCOMING CUSTOMER MESSAGE PAYLOAD (POST /webhook)
 --------------------------------------------------------------------------------
-When a customer sends a message to your WhatsApp Business Number, Meta dispatches 
-a POST request to your Callback URL with this exact JSON structure:
+When a client or customer sends a message to your WhatsApp Business Number:
 
 {
   "object": "whatsapp_business_account",
@@ -73,17 +77,11 @@ a POST request to your Callback URL with this exact JSON structure:
 }
 
 
-4. LOCAL TESTING VIA cURL
+4. SAMPLE MESSAGE STATUS UPDATE PAYLOAD (SENT / DELIVERED / READ / FAILED)
 --------------------------------------------------------------------------------
-You can test your local webhook endpoint directly using cURL:
+When the status of a sent message changes to delivered or read by the recipient:
 
-# Test Webhook Verification (GET):
-curl -i "http://localhost:3000/webhook?hub.mode=subscribe&hub.verify_token=whatsapp_nexus_secret_verify_token_2026&hub.challenge=12345678"
-
-# Test Incoming Customer Message Event (POST):
-curl -X POST http://localhost:3000/webhook \
-  -H "Content-Type: application/json" \
-  -d '{
+{
   "object": "whatsapp_business_account",
   "entry": [
     {
@@ -96,22 +94,20 @@ curl -X POST http://localhost:3000/webhook \
               "display_phone_number": "15550783881",
               "phone_number_id": "106540352242922"
             },
-            "contacts": [
+            "statuses": [
               {
-                "profile": {
-                  "name": "Sheena Nelson"
-                },
-                "wa_id": "16505551234"
-              }
-            ],
-            "messages": [
-              {
-                "from": "16505551234",
                 "id": "wamid.HBgLMTY1MDM4Nzk0MzkVAgASGBQzQTRBNjU5OUFFRTAzODEwMTQ0RgA=",
-                "timestamp": "1749416383",
-                "type": "text",
-                "text": {
-                  "body": "Does it come in another color?"
+                "status": "read",
+                "timestamp": "1749416400",
+                "recipient_id": "16505551234",
+                "conversation": {
+                  "id": "conv_998877",
+                  "origin": { "type": "utility" }
+                },
+                "pricing": {
+                  "billable": true,
+                  "pricing_model": "CBP",
+                  "category": "utility"
                 }
               }
             ]
@@ -120,5 +116,49 @@ curl -X POST http://localhost:3000/webhook \
         }
       ]
     }
-  ]}'
+  ]
+}
+
+
+5. LOCAL COMMAND-LINE cURL TESTING
+--------------------------------------------------------------------------------
+# Test 1: Webhook Verification GET Request
+curl -i "http://localhost:3000/webhook?hub.mode=subscribe&hub.verify_token=whatsapp_nexus_secret_verify_token_2026&hub.challenge=889911"
+
+# Test 2: Incoming Customer Message Event POST Request
+curl -X POST http://localhost:3000/webhook \
+  -H "Content-Type: application/json" \
+  -d '{
+    "object": "whatsapp_business_account",
+    "entry": [{
+      "id": "102290129340398",
+      "changes": [{
+        "value": {
+          "messaging_product": "whatsapp",
+          "metadata": { "display_phone_number": "15550783881", "phone_number_id": "106540352242922" },
+          "contacts": [{ "profile": { "name": "Sheena Nelson" }, "wa_id": "16505551234" }],
+          "messages": [{ "from": "16505551234", "id": "wamid.12345", "timestamp": "1749416383", "type": "text", "text": { "body": "Hello!" } }]
+        },
+        "field": "messages"
+      }]
+    }]
+  }'
+
+# Test 3: Message Read Status Receipt POST Request
+curl -X POST http://localhost:3000/webhook \
+  -H "Content-Type: application/json" \
+  -d '{
+    "object": "whatsapp_business_account",
+    "entry": [{
+      "id": "102290129340398",
+      "changes": [{
+        "value": {
+          "messaging_product": "whatsapp",
+          "metadata": { "display_phone_number": "15550783881", "phone_number_id": "106540352242922" },
+          "statuses": [{ "id": "wamid.12345", "status": "read", "timestamp": "1749416400", "recipient_id": "16505551234" }]
+        },
+        "field": "messages"
+      }]
+    }]
+  }'
 ================================================================================
