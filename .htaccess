@@ -1,0 +1,8 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Route /webhook to /webhook.php
+    RewriteRule ^webhook/?$ webhook.php [L,QSA]
+    RewriteRule ^api/v1/webhook/?$ webhook.php [L,QSA]
+</IfModule>
